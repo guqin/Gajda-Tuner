@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GajdaTuner | Macedonian Gajda Tuner (A, Bb &amp; Chromatic)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #120709;
+      --surface-crimson: #220c10;
+      --crimson: #dc2626;
+      --gold: #f5b82e;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(220, 38, 38, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(245, 184, 46, 0.12), transparent 50%),
+        linear-gradient(180deg, #120709 0%, #19090d 100%);
+      color: #fff7ed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vez-rule {
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        #7f1d1d 0px, #7f1d1d 16px,
+        #f5b82e 16px, #f5b82e 22px,
+        #991b1b 22px, #991b1b 32px,
+        #d97706 32px, #d97706 38px,
+        #120709 38px, #120709 48px
+      );
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: #2f1016;
+      border: 1px solid #6b1d28;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f5b82e;
+      border: 2px solid #fffbeb;
+      margin-top: -7px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 184, 46, 0.5);
+    }
+
+    .strobe-strip {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(245, 184, 46, 0.42) 0px,
+        rgba(245, 184, 46, 0.42) 8px,
+        transparent 8px,
+        transparent 24px
+      );
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="vez-rule w-full sticky top-0 z-40"></div>
+
+  <main class="w-full max-w-6xl mx-auto px-4 py-6 sm:py-8 flex-grow flex flex-col gap-6">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-red-900/70 pb-5">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600/35 via-amber-500/20 to-[#120709] border border-amber-400/50 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3v14M8 7l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="12" cy="18.5" r="2.5"></circle>
+            <path d="M5 13c1.5 1.5 3.5 1.5 5 0M14 13c1.5 1.5 3.5 1.5 5 0" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">
+            Gajda<span class="text-amber-300">Tuner</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-amber-100/70">
+            Macedonian Gajda Drone Reference, YIN Pitch Meter &amp; Chromatic Scale (A4–B5 &amp; Bb4–C6)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs uppercase tracking-wider text-amber-200/75 font-semibold mr-1">Key:</span>
+        <div id="key-selector" class="inline-flex rounded-xl bg-[#19090d] p-1 border border-red-900/80">
+          <button data-key="A" class="key-btn px-4 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-[#1c080b] transition">A (A4–B5)</button>
+          <button data-key="Bb" class="key-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/75 hover:text-white transition">Bb (Bb4–C6)</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="bg-[#220c10]/95 border border-red-900/70 rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-5 shadow-xl">
+      <div>
+        <div class="flex items-center justify-between text-xs mb-2">
+          <label for="a4-slider" class="font-semibold text-amber-100/90">A4 Calibration</label>
+          <span id="a4-display" class="font-mono-num font-bold text-amber-300">440.0 Hz</span>
+        </div>
+        <input id="a4-slider" type="range" min="435" max="446" step="0.5" value="440" />
+        <div class="flex justify-between text-[10px] text-amber-200/50 mt-1 font-mono-num">
+          <span>435 Hz</span><span>440 Hz</span><span>446 Hz</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-xs mb-2">
+          <label for="drone-offset-slider" class="font-semibold text-amber-100/90">Drone Fine Offset</label>
+          <span id="drone-offset-display" class="font-mono-num font-bold text-red-300">+0.0 cents</span>
+        </div>
+        <input id="drone-offset-slider" type="range" min="-50" max="50" step="0.5" value="0" />
+        <div class="flex justify-between text-[10px] text-amber-200/50 mt-1 font-mono-num">
+          <span>-50¢</span><span>0¢</span><span>+50¢</span>
+        </div>
+      </div>
+
+      <div class="bg-[#14070a]/85 border border-red-900/80 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-amber-200/65">Active Tonic Pitch</p>
+          <p id="tonic-readout" class="text-lg font-mono-num font-bold text-white">E5 · 659.3 Hz</p>
+          <p id="fingering-readout" class="text-[11px] text-amber-300/95 mt-0.5">A4: Lowest (all down) · E5: Tonic (3 down)</p>
+        </div>
+        <span id="build-note-tag" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-400/15 text-amber-200 border border-amber-400/40 whitespace-nowrap">A4 – B5</span>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 bg-[#220c10]/95 border border-red-900/70 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Live Microphone Pitch Meter (YIN)</h2>
+            <p id="mic-status" class="text-xs text-amber-100/70 mt-0.5">Click Enable Mic to detect chanter or drone pitch</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="mic-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-[#1c080b] transition">Enable Mic</button>
+            <button id="echo-toggle-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-600/30 text-amber-200 border border-amber-400/50 transition">Echo: ON</button>
+            <button id="lock-drone-btn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#321118] hover:bg-[#41161f] text-amber-100 border border-red-700/70 transition">Target: Just</button>
+          </div>
+        </div>
+
+        <div class="bg-[#14070a]/90 border border-red-900/80 rounded-2xl p-5 flex flex-col items-center gap-4">
+          <div class="flex items-baseline gap-4">
+            <span id="detected-note" class="text-6xl sm:text-7xl font-extrabold font-mono-num text-white tracking-tight">--</span>
+            <div class="text-left">
+              <div id="detected-hz" class="text-xl sm:text-2xl font-mono-num font-bold text-amber-300">0.0 Hz</div>
+              <div id="detected-cents" class="text-xs font-mono-num text-amber-100/65">0.0 cents</div>
+              <div id="meter-target" class="text-[11px] font-mono-num text-red-300 mt-0.5">Target: -- (Just)</div>
+            </div>
+          </div>
+
+          <div class="w-full max-w-lg flex flex-col gap-1.5">
+            <div class="relative h-6 rounded-full bg-[#1c0a0e] border border-red-800/80 overflow-hidden">
+              <div class="absolute inset-y-0 left-1/2 w-0.5 bg-amber-300/90 -translate-x-1/2 z-10"></div>
+              <div id="cents-needle" class="absolute top-0.5 bottom-0.5 w-3 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(245,184,46,0.9)] left-1/2 -translate-x-1/2 transition-transform duration-75 z-20"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono-num text-amber-200/55">
+              <span>-50¢ Flat</span><span>-25¢</span><span class="text-amber-300 font-bold">In Tune</span><span>+25¢</span><span>+50¢ Sharp</span>
+            </div>
+          </div>
+
+          <div class="w-full max-w-lg">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-amber-200/65 mb-1">
+              <span>Strobe / Beat Drift</span>
+              <span id="beat-readout" class="font-mono-num text-amber-100">0.0 beats/s</span>
+            </div>
+            <div id="strobe-bar" class="strobe-strip h-5 rounded-lg border border-red-900/80 bg-[#1c0a0e]/90"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs text-amber-100/75">
+          <span>Input Level</span>
+          <div class="flex-grow h-2 rounded-full bg-[#14070a] overflow-hidden border border-red-900/80">
+            <div id="rms-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 transition-all duration-75"></div>
+          </div>
+          <span id="rms-label" class="font-mono-num w-14 text-right">Silent</span>
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 bg-[#220c10]/95 border border-red-900/70 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between gap-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-red-300">Gajda Drone Generator</h2>
+            <p id="drone-subtitle" class="text-xs text-amber-100/70 mt-0.5">Drone A3 (220.0 Hz) · Tonic E5</p>
+          </div>
+          <button id="drone-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#321118] hover:bg-[#41161f] text-amber-300 border border-amber-400/45 transition">Drone: OFF</button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <p class="text-xs font-semibold text-amber-100/90 mb-2">Drone Voices</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="voice-root-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-200" data-voice="root">Drone (A3)</button>
+              <button id="voice-fifth-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50" data-voice="fifth">Fifth (E4)</button>
+              <button id="voice-octave-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50" data-voice="octave">Tonic (E5)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="reed-harmonics-slider" class="font-semibold text-amber-100/90">Reed Harmonics</label>
+              <span id="reed-harmonics-val" class="font-mono-num text-amber-300">55%</span>
+            </div>
+            <input id="reed-harmonics-slider" type="range" min="10" max="100" value="55" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="drone-vol-slider" class="font-semibold text-amber-100/90">Drone Volume</label>
+              <span id="drone-vol-val" class="font-mono-num text-amber-300">28%</span>
+            </div>
+            <input id="drone-vol-slider" type="range" min="0" max="100" value="28" />
+          </div>
+        </div>
+
+        <div class="bg-[#14070a]/85 border border-red-900/80 rounded-xl p-3 text-xs text-amber-100/75 flex items-center justify-between">
+          <span>Active Drone Frequencies</span>
+          <span id="drone-freqs-readout" class="font-mono-num text-amber-200 font-semibold">220.0 Hz</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="bg-[#220c10]/95 border border-red-900/70 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-red-900/70 pb-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Chromatic Scale &amp; Interval Reference</h2>
+          <p id="scale-subtitle" class="text-xs text-amber-100/70 mt-0.5">15 chromatic notes (A4–B5) — click any tile to latch a reference tone</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="stop-all-tones-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#14070a] hover:bg-red-950/80 text-red-300 border border-red-500/40 transition">Stop All Tones</button>
+          <button id="preset-equal-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#321118] hover:bg-[#41161f] text-amber-100 border border-red-700/70 transition">Chromatic (12-TET)</button>
+          <button id="preset-just-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#1c080b] transition">Just Intervals</button>
+        </div>
+      </div>
+
+      <div id="intervals-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-2.5"></div>
+    </section>
+  </main>
+
+  <script>
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    const JUST_RATIO_BY_SEMITONE = [
+      { ratio: 1 / 1,   tag: '1/1'   },
+      { ratio: 16 / 15, tag: '16/15' },
+      { ratio: 9 / 8,   tag: '9/8'   },
+      { ratio: 6 / 5,   tag: '6/5'   },
+      { ratio: 5 / 4,   tag: '5/4'   },
+      { ratio: 4 / 3,   tag: '4/3'   },
+      { ratio: 45 / 32, tag: '45/32' },
+      { ratio: 3 / 2,   tag: '3/2'   },
+      { ratio: 8 / 5,   tag: '8/5'   },
+      { ratio: 5 / 3,   tag: '5/3'   },
+      { ratio: 16 / 9,  tag: '16/9'  },
+      { ratio: 15 / 8,  tag: '15/8'  }
+    ];
+
+    const BUILDS = {
+      A: {
+        midi: 69,
+        endMidi: 83,
+        tonicMidi: 76,
+        droneMidi: 57,
+        tag: 'A4 – B5',
+        tonicLabel: 'E5',
+        droneLabel: 'A3',
+        fifthLabel: 'E4',
+        fingering: 'A4: Lowest (all down) · E5: Tonic (3 down)'
+      },
+      Bb: {
+        midi: 70,
+        endMidi: 84,
+        tonicMidi: 77,
+        droneMidi: 58,
+        tag: 'Bb4 – C6',
+        tonicLabel: 'F5',
+        droneLabel: 'Bb3',
+        fifthLabel: 'F4',
+        fingering: 'Bb4: Lowest (all down) · F5: Tonic (3 down)'
+      }
+    };
+
+    const state = {
+      key: 'A',
+      temperament: 'just',
+      a4: 440,
+      droneOffsetCents: 0,
+      voices: { root: true, fifth: false, octave: false },
+      harmonics: 55,
+      droneVol: 28,
+      droneOn: false,
+      lockDrone: false,
+      echoCancellation: true,
+      micOn: false
+    };
+
+    let audioCtx = null, droneNodes = null, micStream = null, analyser = null, micRafId = null;
+    let strobePos = 0, lastTime = performance.now();
+    const latchedTones = new Map();
+
+    const getBuild = () => BUILDS[state.key] || BUILDS.A;
+    const midiToFreq = (midi, a4 = state.a4, cents = 0) => a4 * Math.pow(2, (midi - 69 + cents / 100) / 12);
+    const midiToName = (midi) => `${NOTE_NAMES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
+
+    function getMidiFreq(midi) {
+      const build = getBuild();
+      if (state.temperament === 'just') {
+        const semitoneFromTonic = midi - build.tonicMidi;
+        const pcOffset = ((semitoneFromTonic % 12) + 12) % 12;
+        const octaves = Math.floor(semitoneFromTonic / 12);
+        const tonicFreq = midiToFreq(build.tonicMidi, state.a4, state.droneOffsetCents);
+        return tonicFreq * JUST_RATIO_BY_SEMITONE[pcOffset].ratio * Math.pow(2, octaves);
+      }
+      return midiToFreq(midi, state.a4, 0);
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function stopLatchedKey(key) {
+      const entry = latchedTones.get(key);
+      if (!entry) return;
+      latchedTones.delete(key);
+      if (audioCtx) {
+        const now = audioCtx.currentTime;
+        entry.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        setTimeout(() => { try { entry.osc1.stop(); entry.osc2.stop(); } catch {} }, 70);
+      }
+      renderCardStyles();
+    }
+
+    function stopAllLatchedTones() {
+      [...latchedTones.keys()].forEach(stopLatchedKey);
+    }
+
+    function toggleLatchedKey(key, freq) {
+      if (latchedTones.has(key)) { stopLatchedKey(key); return; }
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+      osc1.type = 'sawtooth'; osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.002, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * (1.8 + state.harmonics / 25), now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+      osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      osc1.start(now); osc2.start(now);
+      latchedTones.set(key, { osc1, osc2, filter, gain });
+      renderCardStyles();
+    }
+
+    function getActiveDroneFreqs() {
+      const build = getBuild();
+      const droneRoot = build.droneMidi;
+      const freqs = [];
+      if (state.voices.root) freqs.push(midiToFreq(droneRoot, state.a4, state.droneOffsetCents));
+      if (state.voices.fifth) freqs.push(midiToFreq(droneRoot + 7, state.a4, state.droneOffsetCents));
+      if (state.voices.octave) freqs.push(midiToFreq(build.tonicMidi, state.a4, state.droneOffsetCents));
+      return freqs;
+    }
+
+    function syncDroneAudio() {
+      const freqs = getActiveDroneFreqs();
+      document.getElementById('drone-freqs-readout').textContent = freqs.length ? freqs.map(f => f.toFixed(1) + ' Hz').join(' · ') : 'None';
+      if (!state.droneOn || !droneNodes) return;
+      const now = audioCtx.currentTime;
+      droneNodes.master.gain.setTargetAtTime(freqs.length ? (state.droneVol / 100) * 0.22 : 0.0001, now, 0.05);
+      droneNodes.filter.frequency.setTargetAtTime(260 + state.harmonics * 14, now, 0.08);
+      droneNodes.voices.forEach((v, i) => {
+        const f = freqs[i];
+        v.osc.frequency.setTargetAtTime(f || 110, now, 0.04);
+        v.gain.gain.setTargetAtTime(f ? 1 / freqs.length : 0.0001, now, 0.05);
+      });
+    }
+
+    function toggleDrone() {
+      const btn = document.getElementById('drone-toggle-btn');
+      if (!state.droneOn) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const master = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(260 + state.harmonics * 14, now);
+        master.gain.setValueAtTime(0.0001, now);
+        filter.connect(master); master.connect(audioCtx.destination);
+        const voices = [0, 1, 2].map(() => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = 'sawtooth'; gain.gain.setValueAtTime(0.0001, now);
+          osc.connect(gain); gain.connect(filter); osc.start(now);
+          return { osc, gain };
+        });
+        droneNodes = { master, filter, voices };
+        state.droneOn = true;
+        btn.textContent = 'Drone: ON';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-[#1c080b] transition';
+        syncDroneAudio();
+      } else {
+        if (droneNodes && audioCtx) {
+          droneNodes.master.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+          const old = droneNodes;
+          setTimeout(() => old.voices.forEach(v => v.osc.stop()), 220);
+        }
+        droneNodes = null; state.droneOn = false;
+        btn.textContent = 'Drone: OFF';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#321118] hover:bg-[#41161f] text-amber-300 border border-amber-400/45 transition';
+        syncDroneAudio();
+      }
+    }
+
+    function detectPitchYIN(buf, sampleRate, threshold = 0.12) {
+      let rms = 0;
+      for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / buf.length);
+      if (rms < 0.012) return { freq: null, rms };
+      const half = Math.floor(buf.length / 2), yin = new Float32Array(half);
+      for (let tau = 1; tau < half; tau++) {
+        let sum = 0;
+        for (let i = 0; i < half; i++) { const d = buf[i] - buf[i + tau]; sum += d * d; }
+        yin[tau] = sum;
+      }
+      yin[0] = 1;
+      let run = 0;
+      for (let tau = 1; tau < half; tau++) { run += yin[tau]; yin[tau] = run > 0 ? (yin[tau] * tau) / run : 1; }
+      const minTau = Math.max(2, Math.floor(sampleRate / 1600)), maxTau = Math.min(half - 2, Math.floor(sampleRate / 50));
+      let tauEst = -1;
+      for (let tau = minTau; tau < maxTau; tau++) {
+        if (yin[tau] < threshold) { while (tau + 1 < maxTau && yin[tau + 1] < yin[tau]) tau++; tauEst = tau; break; }
+      }
+      if (tauEst === -1) return { freq: null, rms };
+      const s0 = yin[tauEst - 1] ?? yin[tauEst], s1 = yin[tauEst], s2 = yin[tauEst + 1] ?? yin[tauEst];
+      const denom = 2 * (2 * s1 - s2 - s0);
+      const betterTau = Math.abs(denom) > 1e-8 ? tauEst + (s2 - s0) / denom : tauEst;
+      return { freq: sampleRate / betterTau, rms };
+    }
+
+    function syncTargetBadge() {
+      const btn = document.getElementById('lock-drone-btn');
+      const modeLabel = state.lockDrone ? 'Drone' : (state.temperament === 'just' ? 'Just' : 'Chromatic');
+      btn.textContent = `Target: ${modeLabel}`;
+    }
+
+    function updateMeterUI(freq, rms) {
+      const now = performance.now(), dt = Math.min(0.1, (now - lastTime) / 1000); lastTime = now;
+      const rmsPct = Math.min(100, Math.round(rms * 420));
+      document.getElementById('rms-bar').style.width = `${Math.max(2, rmsPct)}%`;
+      document.getElementById('rms-label').textContent = rms < 0.012 ? 'Silent' : `${rmsPct}%`;
+      const targetEl = document.getElementById('meter-target');
+      const modeLabel = state.lockDrone ? 'Drone' : (state.temperament === 'just' ? 'Just' : 'Chromatic');
+
+      if (!freq) {
+        document.getElementById('detected-note').textContent = '--';
+        document.getElementById('detected-hz').textContent = '0.0 Hz';
+        document.getElementById('detected-cents').textContent = '0.0 cents';
+        document.getElementById('cents-needle').style.transform = 'translateX(-50%)';
+        document.getElementById('beat-readout').textContent = '0.0 beats/s';
+        targetEl.textContent = `Target: -- (${modeLabel})`;
+        return;
+      }
+
+      const build = getBuild();
+      let targetFreq, cents, label;
+      if (state.lockDrone) {
+        targetFreq = midiToFreq(build.droneMidi, state.a4, state.droneOffsetCents);
+        cents = 1200 * Math.log2(freq / targetFreq);
+        label = build.droneLabel;
+      } else {
+        const midi = 69 + 12 * Math.log2(freq / state.a4);
+        const nearest = Math.round(midi);
+        targetFreq = state.temperament === 'just' ? getMidiFreq(nearest) : midiToFreq(nearest, state.a4, 0);
+        cents = 1200 * Math.log2(freq / targetFreq);
+        label = midiToName(nearest);
+      }
+
+      document.getElementById('detected-note').textContent = label;
+      document.getElementById('detected-hz').textContent = `${freq.toFixed(1)} Hz`;
+      document.getElementById('detected-cents').textContent = `${cents >= 0 ? '+' : ''}${cents.toFixed(1)} cents`;
+      targetEl.textContent = `Target: ${label} (${targetFreq.toFixed(1)} Hz · ${modeLabel})`;
+      const clamped = Math.max(-50, Math.min(50, cents));
+      document.getElementById('cents-needle').style.transform = `translateX(calc(-50% + ${(clamped / 50) * 210}px))`;
+      document.getElementById('beat-readout').textContent = `${Math.abs(freq - targetFreq).toFixed(1)} beats/s`;
+      strobePos = (strobePos + (freq - targetFreq) * 0.35 * dt * 24) % 24;
+      document.getElementById('strobe-bar').style.backgroundPositionX = `${strobePos}px`;
+    }
+
+    async function toggleMic() {
+      const btn = document.getElementById('mic-toggle-btn'), status = document.getElementById('mic-status');
+      if (!state.micOn) {
+        try {
+          ensureAudio();
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: state.echoCancellation, noiseSuppression: false, autoGainControl: false }
+          });
+          const src = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+          src.connect(analyser);
+          const buf = new Float32Array(analyser.fftSize);
+          state.micOn = true; btn.textContent = 'Disable Mic'; status.textContent = 'Listening via YIN pitch detection...';
+          const tick = () => {
+            if (!state.micOn || !analyser) return;
+            analyser.getFloatTimeDomainData(buf);
+            const { freq, rms } = detectPitchYIN(buf, audioCtx.sampleRate);
+            updateMeterUI(freq, rms);
+            micRafId = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch { status.textContent = 'Microphone permission denied or unavailable.'; }
+      } else {
+        state.micOn = false;
+        if (micRafId) cancelAnimationFrame(micRafId);
+        if (micStream) micStream.getTracks().forEach(t => t.stop());
+        micStream = null; analyser = null;
+        btn.textContent = 'Enable Mic'; status.textContent = 'Microphone stopped.';
+        updateMeterUI(null, 0);
+      }
+    }
+
+    function renderCardStyles() {
+      document.querySelectorAll('[data-latch-key]').forEach(el => {
+        const active = latchedTones.has(el.dataset.latchKey);
+        el.classList.toggle('ring-2', active);
+        el.classList.toggle('ring-amber-300', active);
+        el.classList.toggle('bg-amber-400/20', active);
+      });
+    }
+
+    function renderVoiceButtons() {
+      document.querySelectorAll('.voice-btn').forEach(btn => {
+        const voice = btn.dataset.voice;
+        const active = Boolean(state.voices[voice]);
+        btn.className = active
+          ? 'voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-200'
+          : 'voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50';
+      });
+    }
+
+    function renderAll() {
+      const build = getBuild();
+      const noteCount = build.endMidi - build.midi + 1;
+      const tonicFreq = midiToFreq(build.tonicMidi, state.a4, state.droneOffsetCents);
+      const droneFreq = midiToFreq(build.droneMidi, state.a4, state.droneOffsetCents);
+      document.getElementById('tonic-readout').textContent = `${build.tonicLabel} · ${tonicFreq.toFixed(1)} Hz`;
+      document.getElementById('fingering-readout').textContent = `${build.fingering} · Drone: ${build.droneLabel} (${droneFreq.toFixed(1)} Hz)`;
+      document.getElementById('build-note-tag').textContent = build.tag;
+      document.getElementById('drone-subtitle').textContent = `Drone ${build.droneLabel} (${droneFreq.toFixed(1)} Hz) · Tonic ${build.tonicLabel}`;
+      document.getElementById('voice-root-btn').textContent = `Drone (${build.droneLabel})`;
+      document.getElementById('voice-fifth-btn').textContent = `Fifth (${build.fifthLabel})`;
+      document.getElementById('voice-octave-btn').textContent = `Tonic (${build.tonicLabel})`;
+      document.getElementById('scale-subtitle').textContent = `${noteCount} chromatic notes (${build.tag}) — click any tile to latch a reference tone`;
+      syncTargetBadge();
+
+      document.querySelectorAll('.key-btn').forEach(b => {
+        const active = b.dataset.key === state.key;
+        b.className = active
+          ? 'key-btn px-4 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-[#1c080b] transition'
+          : 'key-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/75 hover:text-white transition';
+      });
+      document.getElementById('preset-equal-btn').className = state.temperament === 'equal'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#1c080b] transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#321118] hover:bg-[#41161f] text-amber-100 border border-red-700/70 transition';
+      document.getElementById('preset-just-btn').className = state.temperament === 'just'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#1c080b] transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#321118] hover:bg-[#41161f] text-amber-100 border border-red-700/70 transition';
+
+      const grid = document.getElementById('intervals-grid');
+      grid.innerHTML = '';
+      for (let midi = build.midi; midi <= build.endMidi; midi++) {
+        const semitoneFromTonic = midi - build.tonicMidi;
+        const pcOffset = ((semitoneFromTonic % 12) + 12) % 12;
+        const ratioEntry = JUST_RATIO_BY_SEMITONE[pcOffset];
+        const noteName = midiToName(midi);
+        const freq = getMidiFreq(midi);
+        const isLowest = midi === build.midi;
+        const isTonic = midi === build.tonicMidi;
+        const badgeText = isTonic ? 'Tonic · 3 down' : (isLowest ? 'Lowest · all down' : '');
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.latchKey = `chr-${state.key}-${midi}`;
+        card.className = `text-left rounded-xl p-3 bg-[#14070a]/85 border ${isTonic ? 'border-amber-400/80' : (isLowest ? 'border-red-400/70' : 'border-red-900/80')} hover:border-amber-300/70 transition`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-base font-extrabold text-white">${noteName}</span>
+            <span class="text-[10px] font-mono-num text-amber-300">${state.temperament === 'just' ? ratioEntry.tag : '12-TET'}</span>
+          </div>
+          <div class="text-xs font-mono-num text-amber-100/65 mt-1">${freq.toFixed(1)} Hz</div>
+          ${badgeText ? `<div class="text-[9px] ${isTonic ? 'text-amber-300' : 'text-red-300'} mt-0.5">${badgeText}</div>` : ''}
+        `;
+        card.addEventListener('click', () => toggleLatchedKey(card.dataset.latchKey, freq));
+        grid.appendChild(card);
+      }
+
+      renderVoiceButtons();
+      renderCardStyles();
+      syncDroneAudio();
+    }
+
+    document.querySelectorAll('.key-btn').forEach(b => b.addEventListener('click', () => { stopAllLatchedTones(); state.key = b.dataset.key; renderAll(); }));
+    document.getElementById('a4-slider').addEventListener('input', e => { state.a4 = parseFloat(e.target.value); document.getElementById('a4-display').textContent = `${state.a4.toFixed(1)} Hz`; renderAll(); });
+    document.getElementById('drone-offset-slider').addEventListener('input', e => { state.droneOffsetCents = parseFloat(e.target.value); document.getElementById('drone-offset-display').textContent = `${state.droneOffsetCents >= 0 ? '+' : ''}${state.droneOffsetCents.toFixed(1)} cents`; renderAll(); });
+    document.getElementById('reed-harmonics-slider').addEventListener('input', e => { state.harmonics = parseInt(e.target.value, 10); document.getElementById('reed-harmonics-val').textContent = `${state.harmonics}%`; syncDroneAudio(); });
+    document.getElementById('drone-vol-slider').addEventListener('input', e => { state.droneVol = parseInt(e.target.value, 10); document.getElementById('drone-vol-val').textContent = `${state.droneVol}%`; syncDroneAudio(); });
+    document.getElementById('mic-toggle-btn').addEventListener('click', toggleMic);
+    document.getElementById('echo-toggle-btn').addEventListener('click', () => {
+      state.echoCancellation = !state.echoCancellation;
+      const btn = document.getElementById('echo-toggle-btn');
+      btn.textContent = `Echo: ${state.echoCancellation ? 'ON' : 'OFF'}`;
+      if (state.micOn) { toggleMic().then(toggleMic); }
+    });
+    document.getElementById('lock-drone-btn').addEventListener('click', () => { state.lockDrone = !state.lockDrone; syncTargetBadge(); });
+    document.getElementById('drone-toggle-btn').addEventListener('click', toggleDrone);
+    document.querySelectorAll('.voice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.voice;
+        state.voices[v] = !state.voices[v];
+        renderVoiceButtons();
+        syncDroneAudio();
+      });
+    });
+    document.getElementById('stop-all-tones-btn').addEventListener('click', stopAllLatchedTones);
+    document.getElementById('preset-equal-btn').addEventListener('click', () => { state.temperament = 'equal'; renderAll(); });
+    document.getElementById('preset-just-btn').addEventListener('click', () => { state.temperament = 'just'; renderAll(); });
+
+    function cleanupAudio() {
+      stopAllLatchedTones();
+      if (state.droneOn) toggleDrone();
+      if (state.micOn) toggleMic();
+    }
+    window.addEventListener('pagehide', cleanupAudio);
+    window.addEventListener('beforeunload', cleanupAudio);
+
+    renderAll();
+  </script>
+</body>
+</html>
