@@ -106,7 +106,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs uppercase tracking-wider text-amber-200/75 font-semibold mr-1">Key:</span>
+        <span class="text-xs uppercase tracking-wider text-amber-200/75 font-semibold mr-1">Gajda Build:</span>
         <div id="key-selector" class="inline-flex rounded-xl bg-[#19090d] p-1 border border-red-900/80">
           <button data-key="A" class="key-btn px-4 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-[#1c080b] transition">A (A4–B5)</button>
           <button data-key="Bb" class="key-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/75 hover:text-white transition">Bb (Bb4–C6)</button>
@@ -203,7 +203,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-red-300">Gajda Drone Generator</h2>
-            <p id="drone-subtitle" class="text-xs text-amber-100/70 mt-0.5">Drone A3 (220.0 Hz) · Tonic E5</p>
+            <p id="drone-subtitle" class="text-xs text-amber-100/70 mt-0.5">Drone E4 (329.6 Hz) · Tonic E5</p>
           </div>
           <button id="drone-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#321118] hover:bg-[#41161f] text-amber-300 border border-amber-400/45 transition">Drone: OFF</button>
         </div>
@@ -212,8 +212,8 @@
           <div>
             <p class="text-xs font-semibold text-amber-100/90 mb-2">Drone Voices</p>
             <div class="grid grid-cols-3 gap-2">
-              <button id="voice-root-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-200" data-voice="root">Drone (A3)</button>
-              <button id="voice-fifth-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50" data-voice="fifth">Fifth (E4)</button>
+              <button id="voice-root-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-200" data-voice="root">Drone (E4)</button>
+              <button id="voice-fifth-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50" data-voice="fifth">Fifth (B4)</button>
               <button id="voice-octave-btn" class="voice-btn py-2 px-2.5 rounded-xl text-xs font-bold border border-red-900/80 bg-[#14070a] text-amber-200/50" data-voice="octave">Tonic (E5)</button>
             </div>
           </div>
@@ -237,7 +237,7 @@
 
         <div class="bg-[#14070a]/85 border border-red-900/80 rounded-xl p-3 text-xs text-amber-100/75 flex items-center justify-between">
           <span>Active Drone Frequencies</span>
-          <span id="drone-freqs-readout" class="font-mono-num text-amber-200 font-semibold">220.0 Hz</span>
+          <span id="drone-freqs-readout" class="font-mono-num text-amber-200 font-semibold">329.6 Hz</span>
         </div>
       </section>
     </div>
@@ -282,22 +282,22 @@
         midi: 69,
         endMidi: 83,
         tonicMidi: 76,
-        droneMidi: 57,
+        droneMidi: 64,
         tag: 'A4 – B5',
         tonicLabel: 'E5',
-        droneLabel: 'A3',
-        fifthLabel: 'E4',
+        droneLabel: 'E4',
+        fifthLabel: 'B4',
         fingering: 'A4: Lowest (all down) · E5: Tonic (3 down)'
       },
       Bb: {
         midi: 70,
         endMidi: 84,
         tonicMidi: 77,
-        droneMidi: 58,
+        droneMidi: 65,
         tag: 'Bb4 – C6',
         tonicLabel: 'F5',
-        droneLabel: 'Bb3',
-        fifthLabel: 'F4',
+        droneLabel: 'F4',
+        fifthLabel: 'C5',
         fingering: 'Bb4: Lowest (all down) · F5: Tonic (3 down)'
       }
     };
